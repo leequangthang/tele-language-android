@@ -21,7 +21,7 @@ permissions:
 jobs:
   build-ios:
     name: Build Tele-Language-v1.0-iOS.ipa (macOS Xcode)
-    runs-on: macos-latest
+    runs-on: macos-14
     timeout-minutes: 35
 
     steps:
