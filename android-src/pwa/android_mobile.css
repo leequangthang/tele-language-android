@@ -1,0 +1,891 @@
+/*! Tele Language v1.0 — Android Mobile-First Touch UI, Safe Area, Sanctuary & Quick Drawer Stylesheet | Copyright (c) Lee Quang Thang (thang13108@gmail.com) */
+
+:root {
+  --tele-safe-top: env(safe-area-inset-top, 0px);
+  --tele-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tele-safe-left: env(safe-area-inset-left, 0px);
+  --tele-safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* Đảm bảo trải nghiệm cảm ứng mượt 60/120fps, không bị highlight xanh mặc định của WebView */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+[role="button"],
+.sb-nav-item,
+.ios-tab-btn,
+.filter-chip,
+.stage-mode-btn,
+.sm2-rate-btn,
+.tele-keycap {
+  touch-action: manipulation;
+}
+
+/* ==========================================================================
+   1. RESPONSIVE MOBILE-FIRST (360px – 920px PORTRAIT & TABLET)
+   ========================================================================== */
+@media (max-width: 920px) {
+  /* Khôi phục Backdrop mịn cho Slide-over Sidebar Drawer trên Android */
+  .tele-android-drawer-backdrop {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(8, 12, 26, 0.56) !important;
+    backdrop-filter: blur(3px);
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: opacity 0.24s ease, visibility 0.24s ease !important;
+    z-index: 2450 !important;
+  }
+
+  body.ios-drawer-open .tele-android-drawer-backdrop,
+  body.android-drawer-open .tele-android-drawer-backdrop {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  aside#leftSidebar.sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: min(296px, 84vw) !important;
+    padding-top: calc(14px + var(--tele-safe-top)) !important;
+    padding-bottom: calc(88px + var(--tele-safe-bottom)) !important;
+    padding-left: calc(12px + var(--tele-safe-left)) !important;
+    transform: translate3d(-105%, 0, 0) !important;
+    visibility: hidden !important;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s ease !important;
+    z-index: 2550 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  body.ios-drawer-open aside#leftSidebar.sidebar,
+  body.android-drawer-open aside#leftSidebar.sidebar {
+    transform: translate3d(0, 0, 0) !important;
+    visibility: visible !important;
+  }
+
+  /* Mọi nút bấm trên Mobile đạt chuẩn cảm ứng tối thiểu >= 44x44px */
+  .icon-square-btn,
+  #iosDrawerToggleBtn,
+  #androidQuickToolsTopBtn,
+  #dashThemeBtn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 12px !important;
+  }
+
+  .emerald-action-btn,
+  .outline-action-btn,
+  .sb-nav-item,
+  .sm2-rate-btn {
+    min-height: 44px !important;
+  }
+
+  header.top-bar.tele-v52-topbar {
+    padding-top: calc(8px + var(--tele-safe-top)) !important;
+    padding-bottom: 8px !important;
+    padding-left: calc(10px + var(--tele-safe-left)) !important;
+    padding-right: calc(10px + var(--tele-safe-right)) !important;
+    gap: 6px !important;
+  }
+
+  /* Ẩn bớt nút phụ trên Top Bar màn hình hẹp 360px-430px để không tràn khung */
+  #topVoiceStudioQuickBtn,
+  #topOpenSidePanelBtn,
+  .tele-roadmap-top-btn,
+  #sessionTimerPill {
+    display: none !important;
+  }
+
+  #topCloudAccountBtn {
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    min-height: 40px !important;
+  }
+
+  #quickAddModalBtn {
+    padding: 0 11px !important;
+    font-size: 12.5px !important;
+    min-height: 40px !important;
+  }
+
+  /* Vùng cuộn chính chừa Safe Area cho Bottom Navigation Bar 7 Tab */
+  main#mainContentScroll.content-scroll {
+    padding: 12px calc(12px + var(--tele-safe-right)) calc(98px + var(--tele-safe-bottom)) calc(12px + var(--tele-safe-left)) !important;
+  }
+
+  /* Thanh điều hướng đáy 7 Tab gọn đẹp chuẩn Material / Warm Studio */
+  .tele-android-bottom-nav.ios-bottom-tabbar {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    padding: 4px calc(2px + var(--tele-safe-right)) calc(4px + var(--tele-safe-bottom)) calc(2px + var(--tele-safe-left)) !important;
+    min-height: calc(56px + var(--tele-safe-bottom)) !important;
+    z-index: 2050 !important;
+  }
+
+  .tele-android-bottom-nav .ios-tab-btn {
+    min-height: 46px !important;
+    padding: 4px 1px !important;
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* Cuộn ngang mượt mà không tràn khung cho bảng công thức ngữ pháp, bộ lọc & KPI */
+  .filter-chips-bar,
+  .stage-switcher,
+  .tele-explore-filter-row,
+  .smart-timer-quick-pills,
+  .sb-cefr-pills {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    max-width: 100% !important;
+  }
+
+  .filter-chips-bar::-webkit-scrollbar,
+  .stage-switcher::-webkit-scrollbar,
+  .tele-explore-filter-row::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .filter-chip,
+  .stage-mode-btn {
+    flex-shrink: 0 !important;
+    min-height: 40px !important;
+  }
+
+  table,
+  .tele-grammar-table,
+  .grammar-formula-table {
+    display: block !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* Thẻ Bento, Đồng hồ Pomodoro, SM-2 3D Card & Cài đặt tự xếp 1 cột trên màn dọc 360px-430px */
+  .bento-hero-grid,
+  .tele-tutor-grid-top,
+  .tele-tutor-grid-bottom,
+  .settings-two-col,
+  .tele-cloud-studio-grid,
+  .tele-cloud-inputs-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .kpi-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .smart-timer-studio-card {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+  }
+
+  .fc-face.fc-visual-layout {
+    flex-direction: column !important;
+  }
+
+  .sm2-rating-bar.five-cols {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  /* Bàn phím cơ học ảo Luyện gõ tối ưu cảm ứng đa điểm trên điện thoại */
+  .tele-mech-keyboard {
+    padding: 6px 4px !important;
+    border-radius: 14px !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    touch-action: none !important;
+  }
+
+  .tele-kb-row {
+    gap: 3px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .tele-keycap {
+    min-height: 44px !important;
+    font-size: 12.5px !important;
+    border-radius: 8px !important;
+    padding: 2px !important;
+  }
+
+  /* Tối ưu khung Đăng nhập #teleHardAuthGateOverlay trên màn hình dọc điện thoại */
+  #teleHardAuthGateOverlay {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: calc(12px + var(--tele-safe-top)) 12px calc(20px + var(--tele-safe-bottom)) !important;
+  }
+
+  /* Nút Tra từ góc phải & Thanh vuốt Quick Drawer */
+  .tele-corner-lookup-fab,
+  #cornerLookupFab {
+    bottom: calc(68px + var(--tele-safe-bottom)) !important;
+    right: 12px !important;
+    min-height: 46px !important;
+  }
+
+  .modal-card {
+    width: calc(100vw - 20px) !important;
+    max-height: calc(88vh - var(--tele-safe-top) - var(--tele-safe-bottom)) !important;
+    overflow-y: auto !important;
+  }
+}
+
+/* ==========================================================================
+   2. CHẾ ĐỘ XOAY NGANG (LANDSCAPE) CHO HỌC VIDEO / BẢN ĐỒ / GÕ PHÍM
+   ========================================================================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  header.top-bar.tele-v52-topbar {
+    min-height: 44px !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+
+  .tele-android-bottom-nav.ios-bottom-tabbar {
+    min-height: 44px !important;
+    padding-top: 2px !important;
+    padding-bottom: calc(2px + var(--tele-safe-bottom)) !important;
+  }
+
+  .tele-android-bottom-nav .ios-tab-btn span {
+    display: none !important;
+  }
+
+  main#mainContentScroll.content-scroll {
+    padding-bottom: calc(56px + var(--tele-safe-bottom)) !important;
+  }
+
+  /* Chia 2 cột cạnh nhau cho Trình phát YouTube + Transcript khi xoay ngang */
+  .tele-sanc-video-workspace {
+    display: grid !important;
+    grid-template-columns: 1.35fr 0.95fr !important;
+    gap: 12px !important;
+    align-items: start !important;
+  }
+
+  .tele-sanc-controls-strip,
+  .tele-sanc-status-line {
+    grid-column: 1 / 2 !important;
+  }
+
+  .tele-sanc-transcript-card {
+    grid-column: 2 / 3 !important;
+    grid-row: 1 / 4 !important;
+    max-height: 74vh !important;
+  }
+}
+
+/* ==========================================================================
+   3. "🌐 WEB & VIDEO SANCTUARY" STYLES
+   ========================================================================== */
+.tele-sanctuary-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tele-sanc-mode-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tele-sanc-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 100%;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--surface-2, rgba(99, 116, 255, 0.08));
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+}
+
+.tele-sanc-mode-btn {
+  min-height: 42px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text, #1E293B);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.tele-sanc-mode-btn.active {
+  background: var(--emerald, #10B981);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+}
+
+.tele-sanc-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tele-sanc-search-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tele-sanc-search-bar .form-control {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.tele-sanc-chip-shelf {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.tele-sanc-chip-shelf::-webkit-scrollbar {
+  display: none;
+}
+
+.tele-sanc-video-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.3));
+  background: var(--card-bg, #FFFFFF);
+  color: var(--text, #1E293B);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 270px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-theme="dark"] .tele-sanc-video-chip {
+  background: #1B2038;
+  color: #F1F5F9;
+}
+
+.tele-sanc-video-chip .badge {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #059669;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.tele-sanc-player-stage {
+  position: relative;
+  border-radius: 16px;
+  overflow: visible;
+  background: #070A14;
+  box-shadow: 0 12px 30px rgba(7, 10, 20, 0.28);
+}
+
+.tele-sanc-iframe-ratio {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%;
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+  background: #000000;
+}
+
+.tele-sanc-iframe-ratio iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* Hộp Phụ đề Song ngữ kéo thả & chụm phóng to */
+.tele-sanc-sub-box {
+  --sanc-sub-size: 19px;
+  position: relative;
+  z-index: 40;
+  padding: 10px 14px 12px;
+  border-radius: 0 0 16px 16px;
+  background: rgba(11, 16, 30, 0.94);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
+.tele-sanc-sub-drag-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgba(165, 180, 252, 0.78);
+  margin-bottom: 5px;
+  letter-spacing: 0.02em;
+}
+
+.tele-sanc-sub-orig {
+  font-size: var(--sanc-sub-size, 19px);
+  line-height: 1.42;
+  font-weight: 700;
+  color: #FFFFFF;
+  transition: filter 0.2s ease;
+}
+
+.tele-sanc-sub-orig.blind-blur {
+  filter: blur(6px);
+}
+
+.tele-sanc-sub-word {
+  display: inline-block;
+  padding: 1px 3px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.tele-sanc-sub-word:active,
+.tele-sanc-sub-word:hover {
+  background: rgba(16, 185, 129, 0.32);
+  color: #6EE7B7;
+}
+
+.tele-sanc-sub-trans {
+  margin-top: 5px;
+  font-size: calc(var(--sanc-sub-size, 19px) * 0.84);
+  line-height: 1.38;
+  font-weight: 600;
+  color: #99F6E4;
+}
+
+/* Popup tra từ nhanh trên phụ đề */
+.tele-sanc-word-popup {
+  position: relative;
+  z-index: 60;
+  margin: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #151B30;
+  color: #F8FAFC;
+  border: 1.5px solid #10B981;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+}
+
+.tele-sanc-popup-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.tele-sanc-popup-word {
+  font-size: 19px;
+  font-weight: 800;
+  color: #6EE7B7;
+  display: block;
+}
+
+.tele-sanc-popup-ipa {
+  font-size: 12px;
+  color: #94A3B8;
+}
+
+.tele-sanc-popup-close {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.tele-sanc-popup-meaning {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 8px 0 4px;
+}
+
+.tele-sanc-sense {
+  font-size: 12.5px;
+  color: #CBD5E1;
+  margin-bottom: 3px;
+}
+
+.tele-sanc-popup-context {
+  font-size: 12px;
+  font-style: italic;
+  color: #94A3B8;
+  margin-top: 6px;
+}
+
+.tele-sanc-popup-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.tele-sanc-controls-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 0;
+  align-items: center;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.tele-sanc-controls-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.tele-sanc-controls-strip button,
+.tele-sanc-controls-strip select {
+  flex-shrink: 0;
+  min-height: 40px !important;
+  padding: 0 11px !important;
+  font-size: 12.5px !important;
+}
+
+.tele-sanc-status-line {
+  font-size: 12px;
+  color: var(--muted, #64748B);
+}
+
+.tele-sanc-transcript-card {
+  border-radius: 16px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+  background: var(--card-bg, #FFFFFF);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html[data-theme="dark"] .tele-sanc-transcript-card {
+  background: #171B2E;
+}
+
+.tele-sanc-transcript-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.tele-sanc-transcript-list {
+  max-height: 300px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tele-sanc-cue-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease;
+}
+
+.tele-sanc-cue-row.active {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.42);
+}
+
+.tele-sanc-cue-time {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: none;
+  background: rgba(99, 116, 255, 0.14);
+  color: #4F46E5;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .tele-sanc-cue-time {
+  color: #A5B4FC;
+}
+
+.tele-sanc-cue-en {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.tele-sanc-cue-vi {
+  font-size: 12.5px;
+  color: var(--muted, #64748B);
+  margin-top: 2px;
+}
+
+/* Mode 2: Smart Web Reader */
+.tele-sanc-web-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tele-sanc-web-status {
+  font-size: 11.5px;
+  color: var(--muted, #64748B);
+}
+
+.tele-sanc-web-frame-wrap {
+  width: 100%;
+  height: calc(100vh - 285px);
+  min-height: 420px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.3));
+  background: #FAF7F0;
+}
+
+.tele-sanc-web-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* ==========================================================================
+   4. QUICK DRAWER / BOTTOM SHEET (SIDEPANEL.HTML & POPUP.HTML)
+   ========================================================================== */
+.tele-quick-swipe-handle {
+  position: fixed;
+  left: 12px;
+  bottom: calc(68px + var(--tele-safe-bottom));
+  z-index: 1890;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(99, 116, 255, 0.38);
+  background: #13182E;
+  color: #EEF2FF;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(8, 12, 28, 0.35);
+  cursor: pointer;
+}
+
+.tele-qd-root {
+  position: fixed;
+  inset: 0;
+  z-index: 3200;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.tele-qd-root.hidden {
+  display: none !important;
+}
+
+.tele-qd-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 9, 22, 0.58);
+  backdrop-filter: blur(3px);
+}
+
+.tele-qd-sheet {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  height: 72vh;
+  max-height: calc(100vh - var(--tele-safe-top) - 12px);
+  background: #F7F4EB;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.48);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s ease;
+}
+
+html[data-theme="dark"] .tele-qd-sheet {
+  background: #121629;
+}
+
+.tele-qd-sheet.expanded {
+  height: calc(94vh - var(--tele-safe-top));
+}
+
+.tele-qd-drag-header {
+  padding: 8px 12px 10px;
+  background: #0D1021;
+  color: #FFFFFF;
+  touch-action: none;
+  user-select: none;
+}
+
+.tele-qd-grabber {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.34);
+  margin: 0 auto 8px;
+}
+
+.tele-qd-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tele-qd-switcher {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.tele-qd-tab {
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #CBD5E1;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tele-qd-tab.active {
+  background: #10B981;
+  border-color: #10B981;
+  color: #FFFFFF;
+}
+
+.tele-qd-right-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.tele-qd-expand-btn,
+.tele-qd-close-btn {
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.tele-qd-frame-wrap {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: var(--tele-safe-bottom);
+}
+
+.tele-qd-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* ==========================================================================
+   5. NATIVE CERTIFICATE / PDF PREVIEW SHEET & ANDROID TOAST
+   ========================================================================== */
+.tele-native-doc-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 3600;
+  background: rgba(6, 10, 22, 0.82);
+  display: flex;
+  flex-direction: column;
+  padding: calc(10px + var(--tele-safe-top)) 10px calc(12px + var(--tele-safe-bottom));
+}
+
+.tele-native-doc-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px 14px 0 0;
+  background: #0D1021;
+  color: #FFFFFF;
+  flex-wrap: wrap;
+}
+
+.tele-native-doc-frame {
+  flex: 1;
+  width: 100%;
+  border: none;
+  background: #FFFFFF;
+  border-radius: 0 0 14px 14px;
+}
+
+.tele-android-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(82px + var(--tele-safe-bottom));
+  transform: translateX(-50%);
+  z-index: 4000;
+  max-width: 90vw;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #0D1021;
+  color: #F8FAFC;
+  border: 1px solid rgba(16, 185, 129, 0.55);
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}

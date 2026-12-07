@@ -1,0 +1,13 @@
+# Bảo toàn tuyệt đối từng byte của thư mục gốc Chrome Extension để giữ chữ ký số RSA-2048 (COPYRIGHT_SEAL.json)
+Tele-Language\ V1/** -text
+*.png binary
+*.jpg binary
+*.webp binary
+*.otf binary
+*.ttf binary
+*.woff2 binary
+*.mp3 binary
+
+# Chuẩn hóa LF cho các script build trên Ubuntu GitHub Actions
+scripts/*.js text eol=lf
+.github/workflows/*.yml text eol=lf

@@ -1,0 +1,234 @@
+name: Build Signed Tele Language Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Tạo luôn bản phát hành ở mục GitHub Releases?'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build & Sign Tele-Language-v1.0-Full-Android.apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: 1. Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: 2. Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 3. Setup Java JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: 4. Setup Android SDK & Build-Tools 34
+        uses: android-actions/setup-android@v3
+
+      - name: 5. Ensure Android Platform 34 & Build-Tools (zipalign / apksigner)
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+
+      - name: 6. Install Capacitor 6 & Node Dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: 7. Build www/ Web Assets & Adaptive Icons Source (Keep Chrome Extension Intact)
+        run: npm run prepare:www
+
+      - name: 8. Initialize Capacitor Android, Generate Adaptive Icons & Patch Native Java/Manifest
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx @capacitor/assets generate --android \
+            --iconBackgroundColor "#0D1021" \
+            --iconBackgroundColorDark "#0D1021" \
+            --splashBackgroundColor "#0D1021" \
+            --splashBackgroundColorDark "#0D1021"
+          npx cap sync android
+          node scripts/patch_android_native.js
+
+      - name: 9. Resolve or Auto-Generate RSA-2048 Release Keystore
+        env:
+          SECRET_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SECRET_STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SECRET_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p dist dist-keystore
+          KS_PATH="$GITHUB_WORKSPACE/android/app/tele-release.keystore"
+
+          if [ -n "$SECRET_KEYSTORE_B64" ]; then
+            echo "🔐 Đang sử dụng ANDROID_KEYSTORE_BASE64 từ GitHub Secrets..."
+            echo "$SECRET_KEYSTORE_B64" | tr -d '\r\n ' | base64 -d > "$KS_PATH"
+            STORE_PASS="${SECRET_STORE_PASS:-telelang2026}"
+            KEY_ALIAS="${SECRET_KEY_ALIAS:-telelanguage}"
+            KEY_PASS="${SECRET_KEY_PASS:-$STORE_PASS}"
+            echo "AUTO_GENERATED_KEYSTORE=false" >> "$GITHUB_ENV"
+          else
+            echo "✨ Chưa cấu hình Secret -> Tự động sinh Release Keystore chuẩn RSA-2048..."
+            STORE_PASS="telelang2026"
+            KEY_ALIAS="telelanguage"
+            KEY_PASS="telelang2026"
+            keytool -genkeypair -v \
+              -keystore "$KS_PATH" \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$STORE_PASS" \
+              -keypass "$KEY_PASS" \
+              -dname "CN=Lee Quang Thang, OU=Tele Language Studio, O=Lee Quang Thang, L=Hai Phong, ST=Hai Phong, C=VN"
+
+            cp "$KS_PATH" dist-keystore/tele-release-backup.keystore
+            BASE64_STR=$(base64 -w 0 "$KS_PATH")
+            cat <<EOF > dist-keystore/KEYSTORE_INFO.txt
+          === THÔNG TIN KEYSTORE KÝ SỐ TELE LANGUAGE ANDROID ===
+          Tệp Keystore : tele-release-backup.keystore
+          Key Alias    : $KEY_ALIAS
+          Store Pass   : $STORE_PASS
+          Key Pass     : $KEY_PASS
+
+          Để cố định chữ ký số cho các bản cập nhật về sau (cài đè không cần gỡ bản cũ),
+          vào GitHub Repo -> Settings -> Secrets and variables -> Actions -> New repository secret:
+          - ANDROID_KEYSTORE_BASE64   = $BASE64_STR
+          - ANDROID_KEYSTORE_PASSWORD = $STORE_PASS
+          - ANDROID_KEY_ALIAS         = $KEY_ALIAS
+          - ANDROID_KEY_PASSWORD      = $KEY_PASS
+          EOF
+            echo "AUTO_GENERATED_KEYSTORE=true" >> "$GITHUB_ENV"
+          fi
+
+          echo "TELE_KEYSTORE_FILE=$KS_PATH" >> "$GITHUB_ENV"
+          echo "TELE_KEYSTORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
+          echo "TELE_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "TELE_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+
+      - name: 10. Compile, Zipalign & Cryptographically Sign Release APK & Play Store AAB
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+          cd "$GITHUB_WORKSPACE"
+
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BUILD_TOOLS_DIR="$SDK_DIR/build-tools/34.0.0"
+          if [ ! -d "$BUILD_TOOLS_DIR" ]; then
+            BUILD_TOOLS_DIR=$(ls -d "$SDK_DIR"/build-tools/* | sort -V | tail -n 1)
+          fi
+          ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
+          APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
+
+          FINAL_APK="dist/Tele-Language-v1.0-Full-Android.apk"
+          FINAL_AAB="dist/Tele-Language-v1.0-PlayStore.aab"
+
+          SIGNED_CANDIDATE="android/app/build/outputs/apk/release/app-release.apk"
+          UNSIGNED_CANDIDATE="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+
+          if [ -f "$SIGNED_CANDIDATE" ] && "$APKSIGNER" verify "$SIGNED_CANDIDATE" >/dev/null 2>&1; then
+            echo "✓ Gradle đã ký số trực tiếp thành công app-release.apk!"
+            "$ZIPALIGN" -v -f -p 4 "$SIGNED_CANDIDATE" dist/aligned-check.apk
+            "$APKSIGNER" sign \
+              --ks "$TELE_KEYSTORE_FILE" \
+              --ks-key-alias "$TELE_KEY_ALIAS" \
+              --ks-pass "pass:$TELE_KEYSTORE_PASSWORD" \
+              --key-pass "pass:$TELE_KEY_PASSWORD" \
+              --v1-signing-enabled true \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
+              --out "$FINAL_APK" \
+              dist/aligned-check.apk
+            rm -f dist/aligned-check.apk
+          else
+            RAW_APK="$SIGNED_CANDIDATE"
+            if [ ! -f "$RAW_APK" ]; then
+              RAW_APK="$UNSIGNED_CANDIDATE"
+            fi
+            echo "🔧 Đang chạy zipalign 4-byte & apksigner V1+V2+V3..."
+            "$ZIPALIGN" -v -f -p 4 "$RAW_APK" dist/aligned-temp.apk
+            "$APKSIGNER" sign \
+              --ks "$TELE_KEYSTORE_FILE" \
+              --ks-key-alias "$TELE_KEY_ALIAS" \
+              --ks-pass "pass:$TELE_KEYSTORE_PASSWORD" \
+              --key-pass "pass:$TELE_KEY_PASSWORD" \
+              --v1-signing-enabled true \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
+              --out "$FINAL_APK" \
+              dist/aligned-temp.apk
+            rm -f dist/aligned-temp.apk
+          fi
+
+          echo "🔍 Kiểm chứng chữ ký số APK bằng apksigner:"
+          "$APKSIGNER" verify --verbose "$FINAL_APK"
+
+          AAB_SRC=$(find android/app/build/outputs/bundle/release -name "*.aab" | head -n 1)
+          if [ -n "$AAB_SRC" ] && [ -f "$AAB_SRC" ]; then
+            cp "$AAB_SRC" "$FINAL_AAB"
+          fi
+
+          ls -lh dist/
+
+      - name: 11. Upload Installable Signed APK (Tele-Language-v1.0-Full-Android.apk)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tele-Language-v1.0-Full-Android-APK
+          path: dist/Tele-Language-v1.0-Full-Android.apk
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: 12. Upload Google Play Bundle (.aab)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tele-Language-v1.0-GooglePlay-AAB
+          path: dist/Tele-Language-v1.0-PlayStore.aab
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: 13. Upload Auto-Generated Keystore Backup
+        if: env.AUTO_GENERATED_KEYSTORE == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tele-Language-Keystore-Backup
+          path: dist-keystore/*
+          retention-days: 90
+
+      - name: 14. Publish GitHub Release (On Tag v* or Manual Release Dispatch)
+        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.publish_release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          name: "Tele Language v1.0 Full Android APK (Build #${{ github.run_number }})"
+          body: |
+            ### 📱 Tele Language v1.0 — Full-Feature Android Native APK
+            **Tác giả:** Lee Quang Thang (`thang13108@gmail.com`)
+
+            - **Tệp cài đặt trực tiếp:** Tải `Tele-Language-v1.0-Full-Android.apk` bên dưới về điện thoại Android và chạm để cài đặt ngay (đã ký số chuẩn RSA-2048 V1+V2+V3 & zipalign).
+            - **Tính năng đầy đủ 100%:**
+              - 🌐 **Web & Video Sanctuary:** Xem YouTube phụ đề song ngữ kéo thả / chụm phóng to / chạm từ tra nghĩa + lưu thẻ SM-2, đọc báo nước ngoài kèm Linh vật tra từ nổi & Ngăn kéo giải đề nhanh.
+              - 📲 **Tích hợp sâu Android OS:** Chia sẻ trực tiếp từ app YouTube/Chrome sang Tele Language & bôi đen từ ở bất kỳ app nào bấm **"Tra từ (Tele Language)"**.
+              - 🎧 **Neural Speech 24kHz & Xuất .MP3 / PDF Chứng chỉ Native:** Không bị chặn CORS hay WebSocket 403.
+              - ⌨️ **Bàn phím cơ học cảm ứng đa điểm + Rung Haptic 12ms** & Đồng bộ Đám mây Supabase 2 chiều.
+          files: |
+            dist/Tele-Language-v1.0-Full-Android.apk
+            dist/Tele-Language-v1.0-PlayStore.aab
+          draft: false
+          prerelease: false

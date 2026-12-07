@@ -1,0 +1,562 @@
+/* =========================================================================
+   Tele Language v5.4 Studio Edition — 60fps Spatial Depth & Motion Engine
+   Author: Lee Quang Thang (thang13108@gmail.com)
+   Strictly preserves Studio v3.6 Indigo Palette & Vietnamese-Safe Typography
+   ========================================================================= */
+
+:root {
+  --tele-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --tele-ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+  --tele-ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --tele-glow-indigo: rgba(99, 116, 255, 0.28);
+  --tele-rim-light: rgba(255, 255, 255, 0.085);
+  --tele-spot-color: rgba(99, 116, 255, 0.11);
+  --tele-card-elev-hover: 0 18px 38px -10px rgba(6, 10, 26, 0.44), 0 4px 12px rgba(99, 116, 255, 0.12);
+}
+
+html[data-theme="light"] {
+  --tele-glow-indigo: rgba(75, 107, 251, 0.24);
+  --tele-rim-light: rgba(255, 255, 255, 0.88);
+  --tele-spot-color: rgba(75, 107, 251, 0.075);
+  --tele-card-elev-hover: 0 16px 34px -8px rgba(15, 23, 42, 0.09), 0 4px 12px rgba(75, 107, 251, 0.10);
+}
+
+/* 1. Crisp IPA & Monospace Rendering Across All OS Platforms */
+.fc-ipa,
+.tele-dq-phonetic,
+.tele-ipa-symbol,
+.tele-ipa-sym,
+.tele-ipa-card strong,
+.vocab-phonetic,
+.sp-phonetic {
+  font-family: "Tele IPA Sans", "Public Sans", "Noto Sans", sans-serif !important;
+  font-feature-settings: "cv05" 1, "calt" 1;
+}
+
+kbd,
+code,
+.kbd-tag,
+.tele-kbd-badge,
+.bento-kbd-hint,
+.dash-sc-btn,
+.sc-bind-btn {
+  font-family: "Tele Studio Mono", "Public Sans", monospace;
+}
+
+/* 2. Tactile Fine-Art Paper Textures & Subtle Studio Micro-Grain */
+html[data-paper="warm-grain"] .content-scroll {
+  background-image:
+    url("assets/textures/paper-warm-grain.png"),
+    radial-gradient(circle at 15% 0%, var(--tele-spot-color), transparent 52%);
+  background-repeat: repeat, no-repeat;
+  background-size: 256px 256px, 100% 100%;
+}
+
+.sidebar {
+  background-image:
+    url("assets/textures/studio-noise-overlay.png"),
+    radial-gradient(ellipse at 50% 0%, rgba(99, 116, 255, 0.14) 0%, transparent 58%);
+  background-repeat: repeat, no-repeat;
+  background-size: 180px 180px, 100% 100%;
+}
+
+/* 3. Ambient Spatial Depth on Main Workspace Canvas */
+.content-scroll {
+  background-image:
+    radial-gradient(860px circle at 12% -6%, var(--tele-spot-color), transparent 56%),
+    radial-gradient(680px circle at 88% 8%, rgba(56, 189, 248, 0.055), transparent 52%);
+  scroll-behavior: smooth;
+}
+
+/* 4. Top Bar & Pillar Subtab Frosted Glass Refinement */
+.top-bar.tele-v52-topbar {
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: inset 0 -1px 0 var(--border), 0 4px 20px rgba(8, 12, 28, 0.04);
+  transition: background-color 220ms var(--tele-ease-soft), border-color 220ms var(--tele-ease-soft);
+}
+
+.tele-pillar-subbar {
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+}
+
+.tele-subtab-btn {
+  position: relative;
+  transition:
+    transform 180ms var(--tele-ease-snappy),
+    background-color 180ms var(--tele-ease-soft),
+    color 180ms var(--tele-ease-soft),
+    border-color 180ms var(--tele-ease-soft),
+    box-shadow 200ms var(--tele-ease-soft);
+}
+
+.tele-subtab-btn:hover:not(.active) {
+  transform: translate3d(0, -1px, 0);
+}
+
+.tele-subtab-btn:active {
+  transform: scale3d(0.97, 0.97, 1);
+}
+
+.tele-subtab-btn.active {
+  box-shadow: 0 4px 14px -2px var(--tele-glow-indigo), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* 5. Sidebar Navigation Micro-Interactions (Zero Pill Bleed!) */
+.sb-nav-item {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 180ms var(--tele-ease-snappy),
+    background-color 180ms var(--tele-ease-soft),
+    color 180ms var(--tele-ease-soft),
+    box-shadow 200ms var(--tele-ease-soft);
+}
+
+.sb-nav-item:hover:not(.active) {
+  transform: translate3d(3px, 0, 0);
+  background: rgba(99, 116, 255, 0.11);
+}
+
+.sb-nav-item:active {
+  transform: scale3d(0.98, 0.98, 1);
+}
+
+.sb-nav-item.active {
+  box-shadow: 0 6px 18px -4px rgba(75, 107, 251, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Shimmering Sidebar XP Progress Fill */
+@keyframes teleXpShimmer {
+  0% { transform: translate3d(-100%, 0, 0); }
+  100% { transform: translate3d(220%, 0, 0); }
+}
+
+.sb-xp-fill {
+  position: relative;
+  overflow: hidden;
+  transition: width 650ms var(--tele-ease-spring);
+}
+
+.sb-xp-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  transform: translate3d(-100%, 0, 0);
+  animation: teleXpShimmer 3.8s infinite var(--tele-ease-soft);
+  pointer-events: none;
+}
+
+/* 6. Hero Banner Cinematic Breathing Motion & Glass Metric Card */
+@keyframes teleHeroKenBurns {
+  0% { transform: scale3d(1.01, 1.01, 1); }
+  50% { transform: scale3d(1.055, 1.055, 1) translate3d(-0.8%, -0.5%, 0); }
+  100% { transform: scale3d(1.01, 1.01, 1); }
+}
+
+.world-hero-banner {
+  box-shadow:
+    0 18px 42px -12px rgba(10, 15, 36, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 320ms var(--tele-ease-spring), box-shadow 320ms var(--tele-ease-spring);
+}
+
+.world-hero-bg-photo {
+  will-change: transform;
+  animation: teleHeroKenBurns 26s ease-in-out infinite;
+}
+
+.world-hero-glass-card {
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  box-shadow: 0 10px 28px rgba(5, 9, 24, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 240ms var(--tele-ease-spring), border-color 240ms ease;
+}
+
+.world-hero-glass-card:hover {
+  transform: translate3d(0, -2px, 0) scale3d(1.015, 1.015, 1);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.world-banner-pill {
+  transition:
+    transform 180ms var(--tele-ease-snappy),
+    background-color 180ms ease,
+    box-shadow 200ms ease;
+}
+
+.world-banner-pill:hover {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.world-banner-pill:active {
+  transform: scale3d(0.96, 0.96, 1);
+}
+
+/* 7. Interactive Cursor Spotlight & GPU Perspective Lift on Bento & Studio Cards */
+.pastel-feature-card,
+.tele-panel-card,
+.kpi-card,
+.vocab-card,
+.tele-desk-widget,
+.tele-daily-quote-card,
+.bento-stat-card,
+.sp-card {
+  position: relative;
+  box-shadow: var(--card-shadow), inset 0 1px 0 var(--tele-rim-light);
+  transition:
+    transform 260ms var(--tele-ease-spring),
+    box-shadow 260ms var(--tele-ease-spring),
+    border-color 220ms var(--tele-ease-soft);
+}
+
+.pastel-feature-card {
+  overflow: hidden;
+  will-change: transform;
+  transform: perspective(1100px) rotateX(var(--tele-tilt-x, 0deg)) rotateY(var(--tele-tilt-y, 0deg)) translate3d(0, var(--tele-lift-y, 0px), 0);
+}
+
+.pastel-feature-card:hover {
+  --tele-lift-y: -4px;
+  box-shadow: var(--tele-card-elev-hover), inset 0 1px 0 var(--tele-rim-light);
+  border-color: var(--emerald);
+}
+
+.pastel-feature-card::before,
+.kpi-card::before,
+.vocab-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    320px circle at var(--tele-spot-x, 50%) var(--tele-spot-y, 0%),
+    var(--tele-spot-color),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 260ms var(--tele-ease-soft);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pastel-feature-card:hover::before,
+.kpi-card:hover::before,
+.vocab-card:hover::before {
+  opacity: 1;
+}
+
+.pastel-feature-card > *,
+.kpi-card > *,
+.vocab-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.vocab-card:hover,
+.kpi-card:hover,
+.tele-desk-widget:hover,
+.bento-stat-card:hover {
+  transform: translate3d(0, -3px, 0);
+  box-shadow: var(--tele-card-elev-hover), inset 0 1px 0 var(--tele-rim-light);
+}
+
+.pastel-feature-card:hover .bento-soft-icon {
+  transform: scale3d(1.08, 1.08, 1) rotate(-3deg);
+  transition: transform 240ms var(--tele-ease-spring);
+}
+
+.bento-soft-icon {
+  transition: transform 240ms var(--tele-ease-spring);
+}
+
+/* 8. Luminous CTA Buttons & Tactile Press Physics */
+.emerald-action-btn,
+.hero-launch-btn,
+.emerald-btn,
+.sp-btn.primary {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 6px 18px -4px var(--tele-glow-indigo), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition:
+    transform 170ms var(--tele-ease-snappy),
+    box-shadow 200ms var(--tele-ease-soft),
+    filter 170ms ease;
+}
+
+.emerald-action-btn::after,
+.hero-launch-btn::after,
+.sp-btn.primary::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 65%;
+  height: 140%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-18deg);
+  transition: transform 520ms var(--tele-ease-spring);
+  pointer-events: none;
+}
+
+.emerald-action-btn:hover::after,
+.hero-launch-btn:hover::after,
+.sp-btn.primary:hover::after {
+  transform: translate3d(340%, 0, 0) skewX(-18deg);
+}
+
+.emerald-action-btn:hover,
+.hero-launch-btn:hover,
+.emerald-btn:hover,
+.sp-btn.primary:hover {
+  transform: translate3d(0, -1.5px, 0);
+  box-shadow: 0 10px 24px -4px var(--tele-glow-indigo), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.emerald-action-btn:active,
+.hero-launch-btn:active,
+.emerald-btn:active,
+.outline-action-btn:active,
+.ghost-btn:active,
+.dl-btn:active,
+.sp-btn:active,
+.sanc-jump-pill:active,
+.sm2-rate-btn:active {
+  transform: scale3d(0.965, 0.965, 1) !important;
+}
+
+.outline-action-btn,
+.ghost-btn,
+.sanc-jump-pill,
+.icon-square-btn,
+.icon-circle-btn {
+  transition:
+    transform 170ms var(--tele-ease-snappy),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.outline-action-btn:hover,
+.sanc-jump-pill:hover {
+  transform: translate3d(0, -1px, 0);
+}
+
+.tele-kbd-top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+}
+
+/* 9. Staggered Section & Card Entrance Choreography (60fps GPU Transform + Opacity Only) */
+@keyframes teleSectionReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale3d(0.994, 0.994, 1);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+@keyframes teleCardCascade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tele-motion-reveal {
+  animation: teleSectionReveal 340ms var(--tele-ease-spring) both;
+}
+
+.tele-stagger-item {
+  animation: teleCardCascade 380ms var(--tele-ease-spring) both;
+  animation-delay: calc(var(--tele-stagger-i, 0) * 32ms);
+}
+
+/* Popup & Sidepanel View Transitions */
+.tab-view.active,
+.sp-view.active {
+  animation: teleSectionReveal 260ms var(--tele-ease-spring) both;
+}
+
+/* 10. Silky 3D Flashcard Flip Physics & Specular Reflection */
+.fc-stage-wrap {
+  perspective: 1600px;
+}
+
+.fc-3d-card {
+  transition: transform 540ms var(--tele-ease-spring) !important;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.sm2-rate-btn {
+  transition:
+    transform 180ms var(--tele-ease-spring),
+    box-shadow 200ms ease,
+    border-color 180ms ease;
+}
+
+.sm2-rate-btn:hover {
+  transform: translate3d(0, -3px, 0);
+  box-shadow: 0 10px 22px -6px rgba(15, 23, 42, 0.25);
+}
+
+/* 11. Modal Backdrop Glass & Spring Dialog Pop-In */
+@keyframes teleModalBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes teleModalCardPop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale3d(0.95, 0.95, 1);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+.modal-backdrop:not(.hidden) {
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  animation: teleModalBackdropIn 200ms ease-out both;
+}
+
+.modal-backdrop:not(.hidden) .modal-card {
+  animation: teleModalCardPop 300ms var(--tele-ease-spring) both;
+  box-shadow: 0 26px 64px -12px rgba(6, 10, 28, 0.52), inset 0 1px 0 var(--tele-rim-light);
+}
+
+.tele-corner-lookup-drawer:not(.hidden) {
+  animation: teleModalCardPop 260ms var(--tele-ease-spring) both;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+
+.tele-corner-lookup-fab {
+  transition: transform 220ms var(--tele-ease-spring), box-shadow 220ms ease;
+}
+
+.tele-corner-lookup-fab:hover {
+  transform: translate3d(0, -3px, 0) scale3d(1.03, 1.03, 1);
+  box-shadow: 0 14px 30px -6px var(--tele-glow-indigo);
+}
+
+/* 12. Tactile Click Ripple Effect */
+@keyframes teleRippleWave {
+  from {
+    opacity: 0.42;
+    transform: translate(-50%, -50%) scale3d(0.15, 0.15, 1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale3d(2.4, 2.4, 1);
+  }
+}
+
+.tele-click-ripple {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, transparent 72%);
+  pointer-events: none;
+  animation: teleRippleWave 480ms var(--tele-ease-spring) forwards;
+  z-index: 3;
+}
+
+/* 13. Streak Chart Bar Growth Choreography */
+@keyframes teleBarRise {
+  from { transform: scaleY(0.12); opacity: 0.35; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+.tele-streak-bar {
+  transform-origin: bottom center;
+  animation: teleBarRise 520ms var(--tele-ease-spring) both;
+}
+
+/* 14. Strict Reduced-Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .world-hero-bg-photo {
+    animation: none !important;
+  }
+  .pastel-feature-card {
+    transform: none !important;
+  }
+}
+
+
+/* =========================================================================
+   AIO ENGLISH TACTILE STATIONERY MOTION & WARM SHADOW HARMONIZATION
+   ========================================================================= */
+:root {
+  --tele-glow-indigo: rgba(212, 96, 58, 0.24) !important;
+  --tele-rim-light: rgba(255, 253, 248, 0.65) !important;
+  --tele-spot-color: rgba(212, 96, 58, 0.06) !important;
+  --tele-card-elev-hover: 0 4px 0 #CFC2A6, 0 14px 28px -6px rgba(74, 61, 38, 0.14) !important;
+}
+
+html[data-theme="dark"] {
+  --tele-glow-indigo: rgba(226, 122, 83, 0.26) !important;
+  --tele-rim-light: rgba(255, 248, 235, 0.07) !important;
+  --tele-spot-color: rgba(226, 122, 83, 0.08) !important;
+  --tele-card-elev-hover: 0 4px 0 #14110E, 0 16px 32px -6px rgba(0, 0, 0, 0.45) !important;
+}
+
+.sidebar {
+  background-image: none !important;
+}
+
+.content-scroll {
+  background-image: none !important;
+}
+
+.sb-nav-item.active {
+  box-shadow: 0 2px 0 rgba(120, 102, 68, 0.24) !important;
+}
+
+.sb-nav-item:hover:not(.active) {
+  background: rgba(129, 115, 80, 0.10) !important;
+}
+
+.emerald-action-btn,
+.hero-launch-btn,
+.emerald-btn,
+.sp-btn.primary {
+  box-shadow: 0 2px 0 #A84120, 0 6px 14px -4px rgba(212, 96, 58, 0.30) !important;
+}
+
+.emerald-action-btn:hover,
+.hero-launch-btn:hover,
+.emerald-btn:hover,
+.sp-btn.primary:hover {
+  box-shadow: 0 3px 0 #A84120, 0 10px 20px -4px rgba(212, 96, 58, 0.36) !important;
+}
+
+.pastel-feature-card:hover {
+  border-color: #817350 !important;
+}
