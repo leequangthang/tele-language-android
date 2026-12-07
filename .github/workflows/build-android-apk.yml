@@ -81,6 +81,7 @@ jobs:
           npx cap sync android
           node scripts/patch_android_native.js
 
+          # Dam bao Gradle Wrapper >= 8.7 de tuong thich hoan hao voi JDK 21
           WRAPPER_PROPS="android/gradle/wrapper/gradle-wrapper.properties"
           if [ -f "$WRAPPER_PROPS" ] && grep -qE "gradle-8\.[0-4](\.[0-9]+)?-" "$WRAPPER_PROPS"; then
             sed -i 's|gradle-8\.[0-4]\(\.[0-9]\+\)\?-all\.zip|gradle-8.7-all.zip|g' "$WRAPPER_PROPS"
