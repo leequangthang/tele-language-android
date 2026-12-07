@@ -56,7 +56,8 @@
 
   const isNativeCapacitor = () => {
     try {
-      return Boolean(window.Capacitor?.isNativePlatform?.() || window.Capacitor?.getPlatform?.() === 'android');
+      const pf = window.Capacitor?.getPlatform?.();
+      return Boolean(window.Capacitor?.isNativePlatform?.() || pf === 'android' || pf === 'ios');
     } catch {
       return false;
     }

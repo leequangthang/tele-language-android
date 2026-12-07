@@ -104,7 +104,8 @@
   function triggerLightHaptic() {
     try {
       const h = root.Capacitor?.Plugins?.Haptics;
-      if (h?.vibrate) h.vibrate({ duration: 10 }).catch(() => {});
+      if (root.Capacitor?.getPlatform?.() === 'ios' && h?.impact) h.impact({ style: 'LIGHT' }).catch(() => {});
+      else if (h?.vibrate) h.vibrate({ duration: 10 }).catch(() => {});
       else if (navigator.vibrate) navigator.vibrate(10);
     } catch {}
   }
@@ -251,7 +252,8 @@
     if (inp) inp.value = `https://www.youtube.com/watch?v=${vid}`;
 
     if (ytIframeEl && trackIndex === -1) {
-      const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?enablejsapi=1&playsinline=1&cc_load_policy=0&iv_load_policy=3&modestbranding=1&rel=0&origin=${encodeURIComponent(window.location.origin)}`;
+      const originQuery = /^https?:\/\//i.test(window.location.origin) ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}?enablejsapi=1&playsinline=1&cc_load_policy=0&iv_load_policy=3&modestbranding=1&rel=0${originQuery}`;
       ytIframeEl.src = embedUrl;
       clearInterval(ytPollTimer);
       ytPollTimer = setInterval(registerYtListening, 1000);
@@ -935,6 +937,7 @@
                 src="about:blank"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                 allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"
                 title="Tele Language YouTube Player"
               ></iframe>
             </div>

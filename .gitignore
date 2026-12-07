@@ -1,10 +1,12 @@
 node_modules/
 www/
 android/
+ios/
 resources/
 *.keystore
 *.jks
 *.apk
 *.aab
+*.ipa
 .DS_Store
 Thumbs.db

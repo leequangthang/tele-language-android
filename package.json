@@ -1,16 +1,19 @@
 {
-  "name": "tele-language-android",
+  "name": "tele-language-mobile",
   "version": "1.0.0",
-  "description": "Tele Language v1.0 (Full-Feature Android Native APK Edition via Capacitor 6) — Preserves 100% Chrome Extension Manifest V3 Compatibility",
+  "description": "Tele Language v1.0 (Full-Feature Android APK & iOS IPA Native Edition via Capacitor 6) — Preserves 100% Chrome Extension Manifest V3 Compatibility",
   "author": "Lee Quang Thang <thang13108@gmail.com>",
   "private": true,
   "scripts": {
     "prepare:www": "node scripts/prepare_android_www.js",
     "patch:android": "node scripts/patch_android_native.js",
+    "patch:ios": "node scripts/patch_ios_native.js",
     "cap:init-android": "npx cap add android",
-    "cap:assets": "npx @capacitor/assets generate --android --iconBackgroundColor \"#0D1021\" --iconBackgroundColorDark \"#0D1021\" --splashBackgroundColor \"#0D1021\" --splashBackgroundColorDark \"#0D1021\"",
-    "cap:sync": "npm run prepare:www && npx cap sync android && npm run patch:android",
-    "android:open": "npx cap open android"
+    "cap:init-ios": "npx cap add ios",
+    "cap:assets": "npx @capacitor/assets generate --assetPath resources --iconBackgroundColor \"#0D1021\" --iconBackgroundColorDark \"#0D1021\" --splashBackgroundColor \"#0D1021\" --splashBackgroundColorDark \"#0D1021\"",
+    "cap:sync": "npm run prepare:www && npx cap sync",
+    "android:open": "npx cap open android",
+    "ios:open": "npx cap open ios"
   },
   "dependencies": {
     "@capacitor/android": "^6.1.2",
@@ -18,6 +21,7 @@
     "@capacitor/core": "^6.1.2",
     "@capacitor/filesystem": "^6.0.1",
     "@capacitor/haptics": "^6.0.1",
+    "@capacitor/ios": "^6.1.2",
     "@capacitor/preferences": "^6.0.1",
     "@capacitor/share": "^6.0.2",
     "@capacitor/splash-screen": "^6.0.2",
